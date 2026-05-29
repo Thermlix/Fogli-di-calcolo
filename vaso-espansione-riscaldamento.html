@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vaso d'Espansione – Riscaldamento | Calcolatore</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6f8;
+    color: #2c3e50;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  .page-header {
+    max-width: 820px;
+    margin: 0 auto 28px;
+  }
+  .page-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a2e45;
+    letter-spacing: -0.3px;
+  }
+  .page-header p {
+    font-size: 0.85rem;
+    color: #7f8c9a;
+    margin-top: 4px;
+  }
+  .badge {
+    display: inline-block;
+    background: #e8f0fe;
+    color: #2855a0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 820px;
+    margin: 0 auto 20px;
+  }
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #7f8c9a;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0f2f5;
+  }
+
+  /* Grid a 2 colonne per gli input */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 24px;
+  }
+  @media (max-width: 580px) {
+    .input-grid { grid-template-columns: 1fr; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #4a5568;
+  }
+  .field .hint {
+    font-size: 0.75rem;
+    color: #9aa5b4;
+    margin-top: -2px;
+  }
+  .field input, .field select {
+    border: 1px solid #d1d9e6;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    color: #1a2e45;
+    background: #fafbfc;
+    transition: border-color .15s;
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: #4a7fe0;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(74,127,224,.1);
+  }
+
+  /* Avviso vaso dopo pompa */
+  .delta-p-row { grid-column: 1 / -1; }
+  #dp-note {
+    font-size: 0.78rem;
+    color: #e67e22;
+    background: #fef9f0;
+    border: 1px solid #fde8c8;
+    border-radius: 6px;
+    padding: 7px 12px;
+    margin-top: 4px;
+    display: none;
+  }
+
+  /* Risultati */
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 580px) {
+    .results-grid { grid-template-columns: 1fr; }
+  }
+
+  .res-item {
+    background: #f0f6fd;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .res-item.key {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+  .res-item .res-label {
+    font-size: 0.78rem;
+    color: #6b7280;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  .res-item .res-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e40af;
+  }
+  .res-item.key .res-value { color: #15803d; }
+  .res-item .res-unit {
+    font-size: 0.78rem;
+    color: #9ca3af;
+    margin-left: 3px;
+    font-weight: 400;
+  }
+  .res-item .res-formula {
+    font-size: 0.72rem;
+    color: #9ca3af;
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  .key-banner {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #1e3a5f 0%, #2855a0 100%);
+    border-radius: 10px;
+    padding: 18px 22px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .key-banner .kb-label { font-size: 0.85rem; opacity: .8; }
+  .key-banner .kb-value { font-size: 2rem; font-weight: 800; }
+  .key-banner .kb-unit  { font-size: 1rem; opacity: .7; margin-left: 4px; }
+  .key-banner .kb-right { text-align: right; }
+  .key-banner .kb-sub   { font-size: 0.78rem; opacity: .65; margin-top: 2px; }
+
+  /* Warning */
+  .warning-box {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #9a3412;
+    display: none;
+    margin-top: 14px;
+  }
+  .warning-box.show { display: block; }
+
+  /* Note normativa */
+  .norm-note {
+    max-width: 820px;
+    margin: 0 auto;
+    font-size: 0.78rem;
+    color: #9aa5b4;
+    padding: 0 4px;
+    line-height: 1.6;
+  }
+  .norm-note strong { color: #6b7280; }
+
+  /* Divisore */
+  .divider {
+    max-width: 820px;
+    margin: 8px auto 20px;
+    border: none;
+    border-top: 1px solid #e2e8f0;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Vaso d'Espansione — Impianti di Riscaldamento</h1>
+  <p>Dimensionamento secondo il metodo Caleffi (doc. 01079) · Serie 556</p>
+  <span class="badge">DIN 4807-2 · EN 13831 · P max 6 bar</span>
+</div>
+
+<!-- INPUT -->
+<div class="card">
+  <div class="card-title">Dati di input</div>
+  <div class="input-grid">
+
+    <div class="field">
+      <label>Va — Volume acqua impianto</label>
+      <span class="hint">Volume totale d'acqua nell'impianto</span>
+      <input type="number" id="Va" placeholder="es. 1000" min="0" step="1">
+    </div>
+
+    <div class="field">
+      <label>T₁ — Temperatura fredda impianto</label>
+      <span class="hint">Temperatura a impianto fermo (tipicamente 10 °C)</span>
+      <input type="number" id="T1" value="10" min="0" max="50" step="1">
+    </div>
+
+    <div class="field">
+      <label>tm — Temperatura massima esercizio</label>
+      <span class="hint">Riferita all'intervento della valvola di sicurezza</span>
+      <input type="number" id="tm" placeholder="es. 80" min="20" max="130" step="1">
+    </div>
+
+    <div class="field">
+      <label>Glicole</label>
+      <span class="hint">Percentuale di glicole nel fluido (0 = solo acqua)</span>
+      <select id="glycole">
+        <option value="0">0 % — Solo acqua</option>
+        <option value="10">10 %</option>
+        <option value="20">20 %</option>
+        <option value="30">30 %</option>
+        <option value="40">40 %</option>
+        <option value="50">50 %</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Pst — Pressione idrostatica</label>
+      <span class="hint">Nel punto di installazione del vaso (bar)</span>
+      <input type="number" id="Pst" placeholder="es. 2.3" min="0" step="0.1">
+    </div>
+
+    <div class="field">
+      <label>Pvs — Pressione taratura valvola sicurezza</label>
+      <span class="hint">Pressione di taratura della VS (bar)</span>
+      <input type="number" id="Pvs" placeholder="es. 4.0" min="0" step="0.1">
+    </div>
+
+    <div class="field">
+      <label>Posizione rispetto alla pompa</label>
+      <span class="hint">Dove è installato il vaso nell'impianto</span>
+      <select id="posizione" onchange="toggleDeltaP()">
+        <option value="prima">Prima della pompa</option>
+        <option value="dopo">Dopo la pompa</option>
+      </select>
+    </div>
+
+    <div class="field delta-p-row" id="dp-row">
+      <label>Δp pompa — Prevalenza pompa</label>
+      <span class="hint">Solo se installato dopo la pompa (bar)</span>
+      <input type="number" id="Dp" value="0" min="0" step="0.1">
+      <div id="dp-note">⚠ Con il vaso dopo la pompa, la pressione di precarica aumenta della prevalenza della pompa stessa.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- RISULTATI -->
+<div class="card" id="results-card" style="display:none">
+  <div class="card-title">Risultati</div>
+
+  <!-- Banner taglia -->
+  <div class="key-banner">
+    <div>
+      <div class="kb-label">Taglia commerciale consigliata — Serie 556</div>
+      <div><span class="kb-value" id="r-taglia">—</span><span class="kb-unit">litri</span></div>
+      <div class="kb-sub">Prima taglia standard ≥ Vn calcolato</div>
+    </div>
+    <div class="kb-right">
+      <div class="kb-label">Volume calcolato Vn</div>
+      <div><span class="kb-value" id="r-vn-banner" style="font-size:1.4rem">—</span><span class="kb-unit">l</span></div>
+      <div class="kb-label" style="margin-top:8px">Precarica da impostare</div>
+      <div><span class="kb-value" id="r-p0-banner" style="font-size:1.4rem">—</span><span class="kb-unit">bar</span></div>
+    </div>
+  </div>
+
+  <div class="results-grid">
+
+    <div class="res-item">
+      <div class="res-label">Vv — Volume cuscinetto</div>
+      <div class="res-value"><span id="r-vv">—</span><span class="res-unit">l</span></div>
+      <div class="res-formula">MAX(0,5% · Va ; 3 l)</div>
+    </div>
+
+    <div class="res-item">
+      <div class="res-label">e — Coefficiente di espansione</div>
+      <div class="res-value"><span id="r-e">—</span></div>
+      <div class="res-formula">e = (n_tm − n_T₁) / 100</div>
+    </div>
+
+    <div class="res-item">
+      <div class="res-label">n(T₁) — Coeff. a temperatura fredda</div>
+      <div class="res-value"><span id="r-nT1">—</span></div>
+      <div class="res-formula">Formula / tabella glicole</div>
+    </div>
+
+    <div class="res-item">
+      <div class="res-label">n(tm) — Coeff. a temperatura massima</div>
+      <div class="res-value"><span id="r-ntm">—</span></div>
+      <div class="res-formula">Formula / tabella glicole</div>
+    </div>
+
+    <div class="res-item">
+      <div class="res-label">P₀ — Pressione precarica vaso</div>
+      <div class="res-value"><span id="r-P0">—</span><span class="res-unit">bar</span></div>
+      <div class="res-formula">P₀ = Pst + 0,3 [+ Δp pompa]</div>
+    </div>
+
+    <div class="res-item">
+      <div class="res-label">Pr — Pressione riempimento consigliata</div>
+      <div class="res-value"><span id="r-Pr">—</span><span class="res-unit">bar</span></div>
+      <div class="res-formula">Pr ≈ P₀ + 0,2  (min. 1 bar)</div>
+    </div>
+
+    <div class="res-item">
+      <div class="res-label">Per — Pressione max esercizio (lato gas)</div>
+      <div class="res-value"><span id="r-Per">—</span><span class="res-unit">bar</span></div>
+      <div class="res-formula">Per = Pvs − 0,5  [o 0,9·Pvs se Pvs>5]</div>
+    </div>
+
+    <div class="res-item">
+      <div class="res-label">Pa — Pressione assoluta iniziale</div>
+      <div class="res-value"><span id="r-Pa">—</span><span class="res-unit">bar</span></div>
+      <div class="res-formula">Pa = P₀ + 1</div>
+    </div>
+
+    <div class="res-item">
+      <div class="res-label">Pe — Pressione assoluta finale</div>
+      <div class="res-value"><span id="r-Pe">—</span><span class="res-unit">bar</span></div>
+      <div class="res-formula">Pe = Per + 1</div>
+    </div>
+
+    <div class="res-item key">
+      <div class="res-label">Vn — Volume vaso calcolato</div>
+      <div class="res-value"><span id="r-vn">—</span><span class="res-unit">l</span></div>
+      <div class="res-formula">Vn = (e·Va + Vv) / (1 − Pa/Pe)</div>
+    </div>
+
+  </div>
+
+  <div class="warning-box" id="warn-pa-pe">
+    ⚠ <strong>Attenzione:</strong> Pa ≥ Pe — il denominatore è ≤ 0. Verificare Pst, Pvs e la posizione del vaso.
+  </div>
+  <div class="warning-box" id="warn-pr">
+    ⚠ <strong>Attenzione:</strong> Pressione di riempimento Pr &lt; 1 bar. Si raccomanda Pr ≥ 1 bar.
+  </div>
+</div>
+
+<hr class="divider">
+<p class="norm-note">
+  <strong>Riferimento:</strong> Caleffi doc. 01079/16 — Serie 556.
+  Formula (1): Vn = (e·Va + Vv) / (1 − Pa/Pe).
+  Taglie disponibili: 8, 12, 18, 25, 35, 50, 80, 100, 140, 200, 250, 300, 400, 500, 600 l.
+  Il calcolatore è a scopo indicativo; il progettista è responsabile della verifica finale.
+</p>
+
+<script>
+// ── Tabella n (Caleffi pag. 3) ─────────────────────────────────────────────
+const TEMPS = [-20,-10,0,10,20,30,40,50,60,70,80,90,100,110,120,130];
+const N_TABLE = {
+   0: [null,null,0,0.1,0.2,0.4,0.8,1.2,1.7,2.3,2.9,3.6,4.3,5.2,6.0,6.9],
+  10: [null,0.1,0.3,0.5,0.7,1.1,1.5,2.0,2.6,3.2,3.9,4.6,5.5,6.3,7.3,null],
+  20: [null,0.2,0.5,0.8,1.1,1.4,1.8,2.3,2.9,3.5,4.2,4.9,5.8,6.7,7.6,null],
+  30: [0.1,0.4,0.7,1.0,1.3,1.6,2.1,2.6,3.1,3.8,4.4,5.2,6.0,6.9,7.8,null],
+  40: [0.4,0.7,1.0,1.3,1.5,1.7,2.1,2.5,3.0,3.6,4.2,4.9,5.6,6.4,7.3,8.2],
+  50: [0.6,0.9,1.2,1.5,1.8,2.0,2.4,2.8,3.3,3.9,4.5,5.2,5.9,6.7,7.6,8.5]
+};
+const SIZES_556 = [8,12,18,25,35,50,80,100,140,200,250,300,400,500,600];
+
+function getNValue(T, glycole) {
+  const row = N_TABLE[glycole];
+  if (!row) return null;
+  // interpolazione lineare tra i valori della tabella
+  for (let i = 0; i < TEMPS.length - 1; i++) {
+    if (TEMPS[i] <= T && T <= TEMPS[i+1]) {
+      const v0 = row[i], v1 = row[i+1];
+      if (v0 === null || v1 === null) return v0 !== null ? v0 : v1;
+      const frac = (T - TEMPS[i]) / (TEMPS[i+1] - TEMPS[i]);
+      return v0 + frac * (v1 - v0);
+    }
+  }
+  if (T >= TEMPS[TEMPS.length-1]) return row[TEMPS.length-1];
+  if (T <= TEMPS[0]) return row[0];
+  return null;
+}
+
+function getNFormula(T) {
+  // formula analitica 0% glicole
+  return 0.31 + 3.9e-4 * T * T;
+}
+
+function getN(T, glycole) {
+  if (glycole === 0) return getNFormula(T);
+  return getNValue(T, glycole);
+}
+
+function commercialSize(vn) {
+  for (const s of SIZES_556) if (s >= vn) return s;
+  return null;
+}
+
+function fmt(val, dec=3) {
+  if (val === null || isNaN(val) || !isFinite(val)) return '—';
+  return val.toFixed(dec);
+}
+
+function toggleDeltaP() {
+  const dopo = document.getElementById('posizione').value === 'dopo';
+  document.getElementById('dp-note').style.display = dopo ? 'block' : 'none';
+}
+
+function calculate() {
+  const Va  = parseFloat(document.getElementById('Va').value);
+  const T1  = parseFloat(document.getElementById('T1').value);
+  const tm  = parseFloat(document.getElementById('tm').value);
+  const gl  = parseInt(document.getElementById('glycole').value);
+  const Pst = parseFloat(document.getElementById('Pst').value);
+  const Pvs = parseFloat(document.getElementById('Pvs').value);
+  const dopo = document.getElementById('posizione').value === 'dopo';
+  const Dp  = dopo ? parseFloat(document.getElementById('Dp').value) || 0 : 0;
+
+  // Se mancano i dati principali, nascondi risultati
+  if ([Va,T1,tm,Pst,Pvs].some(isNaN) || Va<=0 || tm<=0 || Pst<0 || Pvs<=0) {
+    document.getElementById('results-card').style.display = 'none';
+    return;
+  }
+
+  // Calcoli
+  const Vv  = Math.max(0.005 * Va, 3);
+  const nT1 = getN(T1, gl);
+  const ntm = getN(tm, gl);
+  if (nT1 === null || ntm === null) return;
+
+  const e   = (ntm - nT1) / 100;
+  const P0  = Pst + 0.3 + Dp;
+  const Pr  = Math.max(P0 + 0.2, 1);
+  const Per = Pvs > 5 ? Pvs * 0.9 : Pvs - 0.5;
+  const Pa  = P0 + 1;
+  const Pe  = Per + 1;
+  const denom = 1 - Pa / Pe;
+
+  document.getElementById('results-card').style.display = 'block';
+
+  // Warnings
+  const warnPaPe = document.getElementById('warn-pa-pe');
+  const warnPr   = document.getElementById('warn-pr');
+  warnPaPe.classList.toggle('show', denom <= 0);
+  warnPr.classList.toggle('show', Pr < 1);
+
+  if (denom <= 0) {
+    document.getElementById('r-vn').textContent = '—';
+    document.getElementById('r-taglia').textContent = '—';
+    document.getElementById('r-vn-banner').textContent = '—';
+  } else {
+    const Vn = (e * Va + Vv) / denom;
+    const taglia = commercialSize(Vn);
+    document.getElementById('r-vn').textContent = fmt(Vn, 1);
+    document.getElementById('r-vn-banner').textContent = fmt(Vn, 1);
+    document.getElementById('r-taglia').textContent = taglia ? taglia : '> 600';
+  }
+
+  document.getElementById('r-vv').textContent   = fmt(Vv, 1);
+  document.getElementById('r-nT1').textContent  = fmt(nT1, 3);
+  document.getElementById('r-ntm').textContent  = fmt(ntm, 3);
+  document.getElementById('r-e').textContent    = fmt(e, 5);
+  document.getElementById('r-P0').textContent   = fmt(P0, 2);
+  document.getElementById('r-p0-banner').textContent = fmt(P0, 2);
+  document.getElementById('r-Pr').textContent   = fmt(Pr, 2);
+  document.getElementById('r-Per').textContent  = fmt(Per, 2);
+  document.getElementById('r-Pa').textContent   = fmt(Pa, 2);
+  document.getElementById('r-Pe').textContent   = fmt(Pe, 2);
+}
+
+// Calcolo automatico ad ogni modifica
+document.querySelectorAll('input, select').forEach(el => {
+  el.addEventListener('input', calculate);
+  el.addEventListener('change', calculate);
+});
+calculate();
+</script>
+</body>
+</html>
