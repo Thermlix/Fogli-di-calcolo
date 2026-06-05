@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vaso d'Espansione – Sanitario & Autoclave | Calcolatore</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6f8;
+    color: #2c3e50;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  /* ── HEADER ── */
+  .page-header { max-width: 820px; margin: 0 auto 28px; }
+  .page-header h1 { font-size: 1.5rem; font-weight: 700; color: #1a2e45; letter-spacing: -.3px; }
+  .page-header p  { font-size: .85rem; color: #7f8c9a; margin-top: 4px; }
+  .badge { display:inline-block; background:#e8f0fe; color:#2855a0; font-size:.75rem; font-weight:600; padding:2px 9px; border-radius:20px; margin-top:8px; margin-right:6px; }
+  .badge.green { background:#e6f9f0; color:#1a6b45; }
+
+  /* ── TAB SWITCHER ── */
+  .tab-bar { max-width:820px; margin:0 auto 20px; display:flex; gap:6px; background:#fff; border:1px solid #e2e8f0; border-radius:50px; padding:5px; width:fit-content; }
+  .tab-btn { padding:8px 22px; border-radius:50px; border:none; background:transparent; font-size:.9rem; font-weight:500; color:#7f8c9a; cursor:pointer; transition:all .2s; }
+  .tab-btn.active { background:#1a2e45; color:#fff; }
+
+  /* ── CARD ── */
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:24px; max-width:820px; margin:0 auto 20px; }
+  .card-title { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:#7f8c9a; margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid #f0f2f5; }
+
+  /* ── INPUTS ── */
+  .input-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 24px; }
+  @media(max-width:580px){ .input-grid { grid-template-columns:1fr; } }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:.82rem; font-weight:600; color:#4a5568; }
+  .field .hint  { font-size:.75rem; color:#9aa5b4; margin-top:-2px; }
+  .field input, .field select {
+    border:1px solid #d1d9e6; border-radius:6px; padding:8px 12px;
+    font-size:.95rem; color:#1a2e45; background:#fafbfc;
+    transition:border-color .15s; outline:none;
+  }
+  .field input:focus, .field select:focus {
+    border-color:#4a7fe0; background:#fff;
+    box-shadow:0 0 0 3px rgba(74,127,224,.1);
+  }
+
+  /* ── RESULTS ── */
+  .results-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media(max-width:580px){ .results-grid { grid-template-columns:1fr; } }
+  .res-item { background:#f0f6fd; border:1px solid #dbeafe; border-radius:8px; padding:12px 14px; }
+  .res-item.key { background:#f0fdf4; border-color:#bbf7d0; }
+  .res-item .res-label   { font-size:.78rem; color:#6b7280; font-weight:500; margin-bottom:3px; }
+  .res-item .res-value   { font-size:1.1rem; font-weight:700; color:#1e40af; }
+  .res-item.key .res-value { color:#15803d; }
+  .res-item .res-unit    { font-size:.78rem; color:#9ca3af; margin-left:3px; font-weight:400; }
+  .res-item .res-formula { font-size:.72rem; color:#9ca3af; margin-top:2px; font-style:italic; }
+
+  /* ── BANNER RISULTATO PRINCIPALE ── */
+  .key-banner {
+    grid-column:1/-1; background:linear-gradient(135deg,#1a3a5c 0%,#2855a0 100%);
+    border-radius:10px; padding:18px 22px; color:#fff;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:12px; margin-bottom:14px;
+  }
+  .key-banner .kb-label { font-size:.85rem; opacity:.8; }
+  .key-banner .kb-value { font-size:2rem; font-weight:800; }
+  .key-banner .kb-unit  { font-size:1rem; opacity:.7; margin-left:4px; }
+  .key-banner .kb-right { text-align:right; }
+  .key-banner .kb-sub   { font-size:.78rem; opacity:.65; margin-top:2px; }
+
+  /* ── SERIE BADGE ── */
+  .serie-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3); border-radius:20px; padding:4px 12px; font-size:.78rem; font-weight:600; margin-top:8px; }
+
+  /* ── WARNINGS ── */
+  .warning-box { background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:10px 14px; font-size:.8rem; color:#9a3412; display:none; margin-top:14px; }
+  .warning-box.show { display:block; }
+
+  /* ── TAB CONTENT ── */
+  .tab-pane { display:none; }
+  .tab-pane.active { display:block; }
+
+  /* ── DIVISORE ── */
+  .divider { max-width:820px; margin:8px auto 20px; border:none; border-top:1px solid #e2e8f0; }
+  .norm-note { max-width:820px; margin:0 auto; font-size:.78rem; color:#9aa5b4; padding:0 4px; line-height:1.6; }
+  .norm-note strong { color:#6b7280; }
+
+  /* ── INFO BOX ── */
+  .info-row { grid-column:1/-1; background:#f8f9fc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; font-size:.8rem; color:#4a5568; }
+  .info-row strong { color:#1a2e45; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Vaso d'Espansione — Impianti Idrosanitari & Autoclave</h1>
+  <p>Dimensionamento secondo il metodo Caleffi (doc. 01079) · Serie 568 · Serie 5557</p>
+  <span class="badge">EN 13831 · DM 6 Aprile 2004 n.174</span>
+  <span class="badge green">P max 10 bar · Solo acqua</span>
+</div>
+
+<!-- TAB SWITCHER -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('bollitore')">💧 Bollitore / Accumulo</button>
+  <button class="tab-btn"        onclick="switchTab('autoclave')">⚙️ Autoclave</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 1 — BOLLITORE
+══════════════════════════════════════════════ -->
+<div class="tab-pane active" id="tab-bollitore">
+
+  <div class="card">
+    <div class="card-title">Dati di input — Vaso espansione bollitore</div>
+    <div class="input-grid">
+
+      <div class="field">
+        <label>Vsp — Volume acqua riscaldata (bollitore)</label>
+        <span class="hint">Volume totale d'acqua contenuta nel bollitore</span>
+        <input type="number" id="b-Vsp" placeholder="es. 600" min="0" step="1">
+      </div>
+
+      <div class="field">
+        <label>Par — Pressione massima di ingresso</label>
+        <span class="hint">Taratura riduttore di pressione o max di rete (bar)</span>
+        <input type="number" id="b-Par" placeholder="es. 3.5" min="0" step="0.1">
+      </div>
+
+      <div class="field">
+        <label>T₁ — Temperatura acqua fredda alimentazione</label>
+        <span class="hint">Temperatura acqua di rete in ingresso (°C)</span>
+        <input type="number" id="b-T1" value="10" min="0" max="90" step="1">
+      </div>
+
+      <div class="field">
+        <label>T₂ — Temperatura di accumulo acqua calda</label>
+        <span class="hint">Temperatura di set-point del bollitore (°C)</span>
+        <input type="number" id="b-T2" placeholder="es. 60" min="0" max="90" step="1">
+      </div>
+
+      <div class="field">
+        <label>Pvs — Pressione taratura valvola di sicurezza</label>
+        <span class="hint">Pressione di taratura della VS del bollitore (bar)</span>
+        <input type="number" id="b-Pvs" placeholder="es. 6" min="0" step="0.1">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RISULTATI BOLLITORE -->
+  <div class="card" id="b-results-card" style="display:none">
+    <div class="card-title">Risultati</div>
+    <div class="key-banner">
+      <div>
+        <div class="kb-label">Taglia commerciale consigliata</div>
+        <div><span class="kb-value" id="b-taglia">—</span><span class="kb-unit">litri</span></div>
+        <div id="b-serie-badge" class="serie-badge">—</div>
+        <div class="kb-sub" id="b-taglia-sub">Prima taglia standard ≥ Vn calcolato</div>
+      </div>
+      <div class="kb-right">
+        <div class="kb-label">Volume calcolato Vn</div>
+        <div><span class="kb-value" id="b-vn-banner" style="font-size:1.4rem">—</span><span class="kb-unit">l</span></div>
+        <div class="kb-label" style="margin-top:8px">Precarica da impostare</div>
+        <div><span class="kb-value" id="b-p0-banner" style="font-size:1.4rem">—</span><span class="kb-unit">bar</span></div>
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <div class="res-item">
+        <div class="res-label">n(T₁) — Coefficiente a temperatura fredda</div>
+        <div class="res-value"><span id="b-nT1">—</span></div>
+        <div class="res-formula">Da tabella Caleffi pag. 4</div>
+      </div>
+      <div class="res-item">
+        <div class="res-label">n(T₂) — Coefficiente a temperatura calda</div>
+        <div class="res-value"><span id="b-nT2">—</span></div>
+        <div class="res-formula">Da tabella Caleffi pag. 4</div>
+      </div>
+      <div class="res-item">
+        <div class="res-label">e — Coefficiente di espansione</div>
+        <div class="res-value"><span id="b-e">—</span></div>
+        <div class="res-formula">e = (nT₂ − nT₁) / 100</div>
+      </div>
+      <div class="res-item">
+        <div class="res-label">P₀ = Par — Pressione precarica vaso</div>
+        <div class="res-value"><span id="b-P0">—</span><span class="res-unit">bar</span></div>
+        <div class="res-formula">P₀ = Par (pressione ingresso)</div>
+      </div>
+      <div class="res-item">
+        <div class="res-label">Per — Pressione max esercizio (lato gas)</div>
+        <div class="res-value"><span id="b-Per">—</span><span class="res-unit">bar</span></div>
+        <div class="res-formula">Per = Pvs − 0,5  [o 0,9·Pvs se Pvs>5]</div>
+      </div>
+      <div class="res-item">
+        <div class="res-label">Pa — Pressione assoluta iniziale</div>
+        <div class="res-value"><span id="b-Pa">—</span><span class="res-unit">bar</span></div>
+        <div class="res-formula">Pa = Par + 1</div>
+      </div>
+      <div class="res-item">
+        <div class="res-label">Pe — Pressione assoluta finale</div>
+        <div class="res-value"><span id="b-Pe">—</span><span class="res-unit">bar</span></div>
+        <div class="res-formula">Pe = Per + 1</div>
+      </div>
+      <div class="res-item key">
+        <div class="res-label">Vn — Volume vaso calcolato</div>
+        <div class="res-value"><span id="b-vn">—</span><span class="res-unit">l</span></div>
+        <div class="res-formula">Vn = (e·Vsp) / (1 − Pa/Pe)</div>
+      </div>
+    </div>
+    <div class="warning-box" id="b-warn-pape">⚠ <strong>Attenzione:</strong> Pa ≥ Pe — denominatore ≤ 0. Verificare Par e Pvs.</div>
+    <div class="warning-box" id="b-warn-t">⚠ <strong>Attenzione:</strong> T₂ deve essere maggiore di T₁.</div>
+    <div class="warning-box" id="b-warn-range">⚠ <strong>Attenzione:</strong> temperatura fuori dalla tabella (0–90 °C). Verificare i valori inseriti.</div>
+  </div>
+
+</div><!-- /tab-bollitore -->
+
+<!-- ══════════════════════════════════════════════
+     TAB 2 — AUTOCLAVE
+══════════════════════════════════════════════ -->
+<div class="tab-pane" id="tab-autoclave">
+
+  <div class="card">
+    <div class="card-title">Dati di input — Autoclave a membrana</div>
+    <div class="input-grid">
+
+      <div class="field">
+        <label>Gpr — Portata di progetto</label>
+        <span class="hint">Portata d'acqua richiesta dall'utenza (l/s)</span>
+        <input type="number" id="a-Gpr" placeholder="es. 3.4" min="0" step="0.1">
+      </div>
+
+      <div class="field">
+        <label>P — Potenza pompa</label>
+        <span class="hint">Potenza nominale della pompa di pressurizzazione (kW)</span>
+        <input type="number" id="a-P" placeholder="es. 1.5" min="0" step="0.1">
+      </div>
+
+      <div class="field">
+        <label>Pmin — Pressione minima</label>
+        <span class="hint">Pressione minima di intervento del pressostato (bar)</span>
+        <input type="number" id="a-Pmin" placeholder="es. 5" min="0" step="0.1">
+      </div>
+
+      <div class="field">
+        <label>Pmax — Pressione massima</label>
+        <span class="hint">Pressione massima di intervento del pressostato (bar)</span>
+        <input type="number" id="a-Pmax" placeholder="es. 6" min="0" step="0.1">
+      </div>
+
+      <div class="info-row">
+        <strong>Nota installazione:</strong> Installare l'autoclave sulla tubazione di alimentazione acqua fredda in ingresso. T max al punto di installazione &lt; 70 °C (Serie 568).
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RISULTATI AUTOCLAVE -->
+  <div class="card" id="a-results-card" style="display:none">
+    <div class="card-title">Risultati</div>
+    <div class="key-banner">
+      <div>
+        <div class="kb-label">Taglia commerciale consigliata — Serie 568</div>
+        <div><span class="kb-value" id="a-taglia">—</span><span class="kb-unit">litri</span></div>
+        <div class="kb-sub">Prima taglia standard ≥ Vn calcolato</div>
+      </div>
+      <div class="kb-right">
+        <div class="kb-label">Volume calcolato Vn</div>
+        <div><span class="kb-value" id="a-vn-banner" style="font-size:1.4rem">—</span><span class="kb-unit">l</span></div>
+        <div class="kb-label" style="margin-top:8px">Avviamenti/ora pompa</div>
+        <div><span class="kb-value" id="a-a-banner" style="font-size:1.4rem">—</span><span class="kb-unit">h⁻¹</span></div>
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <div class="res-item">
+        <div class="res-label">a — Avviamenti orari massimi pompa</div>
+        <div class="res-value"><span id="a-a">—</span><span class="res-unit">h⁻¹</span></div>
+        <div class="res-formula">&lt;3kW→30 | 3÷5→25 | 5÷7→20 | 7÷10→15 | &gt;10→10</div>
+      </div>
+      <div class="res-item">
+        <div class="res-label">Pmax − Pmin — Differenziale pressione</div>
+        <div class="res-value"><span id="a-dp">—</span><span class="res-unit">bar</span></div>
+        <div class="res-formula">Banda di lavoro pressostato</div>
+      </div>
+      <div class="res-item key">
+        <div class="res-label">Vn — Volume autoclave calcolato</div>
+        <div class="res-value"><span id="a-vn">—</span><span class="res-unit">l</span></div>
+        <div class="res-formula">Vn = 6 · (Gpr·60/a) · (Pmax+1)/(Pmax−Pmin)</div>
+      </div>
+      <div class="res-item">
+        <div class="res-label">Verifica Pmax ≤ 10 bar (Serie 568)</div>
+        <div class="res-value" id="a-check-pmax">—</div>
+        <div class="res-formula">Pressione max d'esercizio Serie 568</div>
+      </div>
+    </div>
+    <div class="warning-box" id="a-warn-dp">⚠ <strong>Attenzione:</strong> Pmax deve essere maggiore di Pmin.</div>
+    <div class="warning-box" id="a-warn-pmax">⚠ <strong>Attenzione:</strong> Pmax supera i 10 bar — fuori dalla portata della Serie 568. Verificare i dati.</div>
+  </div>
+
+</div><!-- /tab-autoclave -->
+
+<hr class="divider">
+<p class="norm-note">
+  <strong>Riferimento:</strong> Caleffi doc. 01079/16 — Serie 568 e 5557.
+  Formula (2) bollitore: Vn = (e·Vsp) / (1−Pa/Pe). Formula (3) autoclave: Vn = 6·(Gpr·60/a)·(Pmax+1)/(Pmax−Pmin).
+  Serie 568: 8, 12, 18, 25, 33, 50, 60, 80, 100, 200, 300, 400, 500 l.
+  Serie 5557: 2, 5, 8 l.
+  Il calcolatore è a scopo indicativo; il progettista è responsabile della verifica finale.
+</p>
+
+<script>
+// ── Tabella n sanitario (Caleffi pag. 4 — senza glicole) ──────────────────
+const TEMPS_SAN = [0,10,20,30,40,50,60,70,80,90];
+const N_SAN     = [0,0.1,0.2,0.4,0.8,1.2,1.7,2.3,2.9,3.6];
+
+// Interpolazione lineare
+function getN(T) {
+  if (T <= TEMPS_SAN[0]) return N_SAN[0];
+  if (T >= TEMPS_SAN[TEMPS_SAN.length-1]) return N_SAN[N_SAN.length-1];
+  for (let i = 0; i < TEMPS_SAN.length-1; i++) {
+    if (T >= TEMPS_SAN[i] && T <= TEMPS_SAN[i+1]) {
+      const frac = (T - TEMPS_SAN[i]) / (TEMPS_SAN[i+1] - TEMPS_SAN[i]);
+      return N_SAN[i] + frac * (N_SAN[i+1] - N_SAN[i]);
+    }
+  }
+  return null;
+}
+
+// Taglie commerciali
+const SIZES_568  = [8,12,18,25,33,50,60,80,100,200,300,400,500];
+const SIZES_5557 = [2,5,8];
+
+function commercialSize568(vn) {
+  for (const s of SIZES_568) if (s >= vn) return s;
+  return null; // fuori gamma
+}
+function commercialSize5557(vn) {
+  for (const s of SIZES_5557) if (s >= vn) return s;
+  return null;
+}
+
+function fmt(v, d=3) {
+  if (v===null||isNaN(v)||!isFinite(v)) return '—';
+  return v.toFixed(d);
+}
+
+// ── TAB ────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── CALCOLO BOLLITORE ─────────────────────────────────────────────────────
+function calcBollitore() {
+  const Vsp = parseFloat(document.getElementById('b-Vsp').value);
+  const T1  = parseFloat(document.getElementById('b-T1').value);
+  const T2  = parseFloat(document.getElementById('b-T2').value);
+  const Par = parseFloat(document.getElementById('b-Par').value);
+  const Pvs = parseFloat(document.getElementById('b-Pvs').value);
+
+  if ([Vsp,T1,T2,Par,Pvs].some(isNaN) || Vsp<=0 || Par<0 || Pvs<=0) {
+    document.getElementById('b-results-card').style.display = 'none';
+    return;
+  }
+  document.getElementById('b-results-card').style.display = 'block';
+
+  const warnT    = document.getElementById('b-warn-t');
+  const warnPaPe = document.getElementById('b-warn-pape');
+  const warnRange= document.getElementById('b-warn-range');
+
+  const outOfRange = T1 < 0 || T1 > 90 || T2 < 0 || T2 > 90;
+  warnRange.classList.toggle('show', outOfRange);
+  warnT.classList.toggle('show', T2 <= T1);
+
+  const nT1 = getN(T1);
+  const nT2 = getN(T2);
+  const e   = (nT2 - nT1) / 100;
+  const P0  = Par;
+  const Per = Pvs > 5 ? Pvs * 0.9 : Pvs - 0.5;
+  const Pa  = Par + 1;
+  const Pe  = Per + 1;
+  const den = 1 - Pa / Pe;
+
+  warnPaPe.classList.toggle('show', den <= 0);
+
+  document.getElementById('b-nT1').textContent = fmt(nT1, 3);
+  document.getElementById('b-nT2').textContent = fmt(nT2, 3);
+  document.getElementById('b-e'  ).textContent = fmt(e, 5);
+  document.getElementById('b-P0' ).textContent = fmt(P0, 2);
+  document.getElementById('b-Per').textContent = fmt(Per,2);
+  document.getElementById('b-Pa' ).textContent = fmt(Pa, 2);
+  document.getElementById('b-Pe' ).textContent = fmt(Pe, 2);
+  document.getElementById('b-p0-banner').textContent = fmt(P0, 2);
+
+  if (T2 <= T1 || den <= 0) {
+    document.getElementById('b-vn').textContent = '—';
+    document.getElementById('b-vn-banner').textContent = '—';
+    document.getElementById('b-taglia').textContent = '—';
+    document.getElementById('b-serie-badge').textContent = '—';
+    return;
+  }
+
+  const Vn = (e * Vsp) / den;
+  document.getElementById('b-vn').textContent = fmt(Vn, 1);
+  document.getElementById('b-vn-banner').textContent = fmt(Vn, 1);
+
+  // Selezione serie
+  let taglia, serieLabel;
+  if (Vn <= 8) {
+    // controlla se 5557 copre o usiamo 568
+    const t5557 = commercialSize5557(Vn);
+    if (t5557) {
+      taglia = t5557;
+      serieLabel = '🔵 Serie 5557 (piccola) — oppure Serie 568 da ' + (commercialSize568(Vn)||'—') + ' l';
+    } else {
+      taglia = commercialSize568(Vn) || '—';
+      serieLabel = '🔵 Serie 568';
+    }
+  } else {
+    const t568 = commercialSize568(Vn);
+    taglia = t568 || '> 500 l';
+    serieLabel = t568 ? '🔵 Serie 568' : '⚠️ Fuori gamma — valutare più vasi in parallelo';
+  }
+
+  document.getElementById('b-taglia').textContent = typeof taglia === 'number' ? taglia : taglia;
+  document.getElementById('b-serie-badge').textContent = serieLabel;
+  document.getElementById('b-taglia-sub').textContent =
+    typeof taglia === 'number'
+      ? `Prima taglia standard ≥ Vn calcolato · P precarica = ${fmt(P0,2)} bar`
+      : 'Verificare la configurazione impiantistica';
+}
+
+// ── CALCOLO AUTOCLAVE ─────────────────────────────────────────────────────
+function calcAutoclave() {
+  const Gpr  = parseFloat(document.getElementById('a-Gpr').value);
+  const P    = parseFloat(document.getElementById('a-P').value);
+  const Pmin = parseFloat(document.getElementById('a-Pmin').value);
+  const Pmax = parseFloat(document.getElementById('a-Pmax').value);
+
+  if ([Gpr,P,Pmin,Pmax].some(isNaN) || Gpr<=0 || P<=0 || Pmin<0 || Pmax<=0) {
+    document.getElementById('a-results-card').style.display = 'none';
+    return;
+  }
+  document.getElementById('a-results-card').style.display = 'block';
+
+  const warnDp   = document.getElementById('a-warn-dp');
+  const warnPmax = document.getElementById('a-warn-pmax');
+  warnDp.classList.toggle('show',   Pmax <= Pmin);
+  warnPmax.classList.toggle('show', Pmax > 10);
+
+  const a = P < 3 ? 30 : P <= 5 ? 25 : P <= 7 ? 20 : P <= 10 ? 15 : 10;
+  const dp = Pmax - Pmin;
+
+  document.getElementById('a-a').textContent = a;
+  document.getElementById('a-a-banner').textContent = a;
+  document.getElementById('a-dp').textContent = fmt(dp, 2);
+
+  // check pmax
+  const checkEl = document.getElementById('a-check-pmax');
+  if (Pmax <= 10) {
+    checkEl.textContent = '✓ OK';
+    checkEl.style.color = '#15803d';
+  } else {
+    checkEl.textContent = '✗ Superato';
+    checkEl.style.color = '#dc2626';
+  }
+
+  if (Pmax <= Pmin) {
+    document.getElementById('a-vn').textContent = '—';
+    document.getElementById('a-vn-banner').textContent = '—';
+    document.getElementById('a-taglia').textContent = '—';
+    return;
+  }
+
+  const Vn = 6 * (Gpr * 60 / a) * ((Pmax + 1) / (Pmax - Pmin));
+  document.getElementById('a-vn').textContent = fmt(Vn, 1);
+  document.getElementById('a-vn-banner').textContent = fmt(Vn, 1);
+
+  const t568 = commercialSize568(Vn);
+  document.getElementById('a-taglia').textContent =
+    t568 ? t568 : '> 500 l — valutare più vasi';
+}
+
+// ── EVENTI ────────────────────────────────────────────────────────────────
+document.querySelectorAll('#tab-bollitore input').forEach(el =>
+  el.addEventListener('input', calcBollitore));
+document.querySelectorAll('#tab-autoclave input').forEach(el =>
+  el.addEventListener('input', calcAutoclave));
+
+calcBollitore();
+calcAutoclave();
+</script>
+</body>
+</html>
